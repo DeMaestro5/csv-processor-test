@@ -48,14 +48,11 @@
           return;
         }
 
-        // Your webhook URL from n8n Node 1
-        const webhookURL = '';
+        const webhookURL = 'PROD_WEBHOOK';
 
-        // Create form data
         const formData = new FormData();
-        formData.append('data', file); // 'data' is the default binary property name
+        formData.append('data', file);
 
-        // Show loading
         document.getElementById('status').textContent = '⏳ Processing...';
         document.getElementById('result').textContent = '';
 
