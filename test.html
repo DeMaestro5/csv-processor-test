@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>CSV Upload Test</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        max-width: 600px;
+        margin: 50px auto;
+        padding: 20px;
+      }
+      button {
+        background: #4caf50;
+        color: white;
+        padding: 10px 20px;
+        border: none;
+        cursor: pointer;
+        font-size: 16px;
+      }
+      button:hover {
+        background: #45a049;
+      }
+      #result {
+        background: #f4f4f4;
+        padding: 15px;
+        margin-top: 20px;
+        border-radius: 5px;
+        white-space: pre-wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Test CSV Upload</h1>
+
+    <input type="file" id="csvFile" accept=".csv" />
+    <button onclick="uploadCSV()">Upload & Process</button>
+
+    <div id="status"></div>
+    <pre id="result"></pre>
+
+    <script>
+      async function uploadCSV() {
+        const fileInput = document.getElementById('csvFile');
+        const file = fileInput.files[0];
+
+        if (!file) {
+          alert('Please select a CSV file first!');
+          return;
+        }
+
+        // Your webhook URL from n8n Node 1
+        const webhookURL = '';
+
+        // Create form data
+        const formData = new FormData();
+        formData.append('data', file); // 'data' is the default binary property name
+
+        // Show loading
+        document.getElementById('status').textContent = '⏳ Processing...';
+        document.getElementById('result').textContent = '';
+
+        try {
+          const response = await fetch(webhookURL, {
+            method: 'POST',
+            body: formData,
+          });
+
+          if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+          }
+
+          const result = await response.json();
+          const data = Array.isArray(result) ? result[0] : result;
+
+          document.getElementById('status').textContent = '✅ Success!';
+          document.getElementById('result').textContent = JSON.stringify(
+            data,
+            null,
+            2
+          );
+        } catch (error) {
+          document.getElementById('status').textContent = '❌ Error!';
+          document.getElementById('result').textContent =
+            'Error: ' + error.message;
+          console.error('Upload error:', error);
+        }
+      }
+    </script>
+  </body>
+</html>
